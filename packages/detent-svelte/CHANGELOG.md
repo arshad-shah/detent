@@ -1,5 +1,13 @@
 # detent-svelte
 
+## 0.3.2
+
+### Patch Changes
+
+- [#92](https://github.com/arshad-shah/detent/pull/92) [`fa84f8d`](https://github.com/arshad-shah/detent/commit/fa84f8d5e67ac1a02c7ec8ce1b4f842e1274cae4) Thanks [@arshad-shah](https://github.com/arshad-shah)! - Documentation moved to https://docs.arshadshah.com/detent/. The package `homepage` and README links now point there; the old address redirects.
+- Updated dependencies [[`fa84f8d`](https://github.com/arshad-shah/detent/commit/fa84f8d5e67ac1a02c7ec8ce1b4f842e1274cae4)]:
+  - @arshad-shah/detent@0.3.2
+
 ## 0.3.1
 
 ### Patch Changes
