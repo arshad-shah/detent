@@ -1,11 +1,10 @@
 # Setup
 
-One-time steps to make releases and the documentation site actually publish.
+One-time steps to make releases actually publish.
 Everything else is already wired; these are the parts that need a human with
 account access.
 
-Do them in this order. npm first — the docs deploy is independent, but the
-wrappers cannot publish until `detent` has.
+Do them in this order: the wrappers cannot publish until `detent` has.
 
 ---
 
@@ -93,94 +92,17 @@ badge linking back to the exact workflow run that built it.
 
 ---
 
-## 3. Cloudflare: connect the repository
+## 3. Documentation
 
-No API token, and no secret stored in GitHub. Cloudflare builds and deploys
-directly from the repo through its own GitHub App.
+Documentation lives at https://docs.arshadshah.com/detent/.
 
-Go to <https://dash.cloudflare.com> → **Compute (Workers)** → **Create** →
-**Import a repository**, and enter exactly:
+It is built and deployed from the
+[`arshad-shah/docs`](https://github.com/arshad-shah/docs) repository, so there
+is nothing to set up here. The old `detent-docs` Worker and its
+`detent.arshadshah.com` domain are retired: that address now redirects to the
+page with the same path under `docs.arshadshah.com/detent/`.
 
-| Field | Value |
-| --- | --- |
-| Git account | `arshad-shah` — authorise the Cloudflare GitHub App if prompted |
-| Repository | `detent` |
-| Git branch | `main` |
-| **Project name** | `detent-docs` |
-| **Root directory** | `apps/docs` |
-| **Build command** | `pnpm install --frozen-lockfile && pnpm -F @arshad-shah/detent build && pnpm -F docs build` |
-| **Deploy command** | `npx wrangler deploy` |
-| Non-production branch deploy command | `npx wrangler versions upload` |
-
-Then add one build variable:
-
-| Variable | Value |
-| --- | --- |
-| `NODE_VERSION` | `24` |
-
-Leave the optional **API token** field empty. It exists for people who want to
-deploy with a scoped token; connecting through the dashboard does not need one.
-
-### Why these exact values
-
-**Project name must be `detent-docs`.** Cloudflare requires the Worker name in
-the dashboard to match `name` in the Wrangler config it finds, and
-[`apps/docs/wrangler.toml`](../apps/docs/wrangler.toml) says `detent-docs`. A
-mismatch fails the build with a confusing error.
-
-**Root directory is `apps/docs`**, because that is where `wrangler.toml` lives.
-The build command still reaches the whole workspace: pnpm walks up to find
-`pnpm-workspace.yaml`, so `pnpm install` from `apps/docs` installs everything.
-
-**The build command builds the core first.** The site imports
-`@arshad-shah/detent` and resolves its types from that package's emitted
-declarations, which do not exist until it is built. Skip that step and the
-docs build fails with `Cannot find module '@arshad-shah/detent'`.
-
-**Non-production branches upload a version rather than deploying**, so every
-pull request gets a preview URL without touching the live site.
-
-## 4. Attach the custom domain
-
-The first successful deploy creates the Worker. Then:
-
-**Workers & Pages** → `detent-docs` → **Settings** → **Domains & Routes** →
-**Add** → **Custom domain**, and enter:
-
-```
-detent.arshadshah.com
-```
-
-Cloudflare creates the DNS record itself; the zone for `arshadshah.com` must be
-on the same account. `wrangler.toml` also declares this route, so once the
-domain is attached it stays attached across deploys.
-
-### Checking it worked
-
-```bash
-curl -sI https://detent.arshadshah.com | head -1     # HTTP/2 200
-curl -sI https://detent.arshadshah.com/api/sortable/ | head -1   # HTTP/2 200
-```
-
-The second one matters: it proves `not_found_handling` is right. Astro emits
-`<page>/index.html`, so without it every nested URL 404s while the home page
-works.
-
-If the build fails on **`Cannot find module '@arshad-shah/detent'`**, the build
-command is missing the core build step.
-If it fails on **`Worker name does not match`**, the project name is not
-`detent-docs`.
-If the domain never attaches, the zone for `arshadshah.com` is on a different
-Cloudflare account than the one you connected.
-
-## 5. What CI still does
-
-`.github/workflows/docs.yml` builds the site and runs `astro check` on every
-pull request, and deploys nothing. That keeps a broken site failing in the PR —
-where you see it — while Cloudflare owns the deploy. There is deliberately no
-`CLOUDFLARE_API_TOKEN` secret.
-
-## 6. Protect `main`
+## 4. Protect `main`
 
 Without this, anything with write access can push straight to `main` and
 bypass every check in this repository. Run once:
@@ -194,7 +116,7 @@ The settings are in [`.github/branch-protection.json`](../.github/branch-protect
 so the intent is reviewable rather than buried in a dashboard. What it does:
 
 - Pull requests only — no direct pushes, including for admins.
-- `verify`, `changeset` and `build` must pass, against an up-to-date branch.
+- `verify`, `changeset`, `dependencies` and `analyze` must pass, against an up-to-date branch.
 - Force pushes and branch deletion refused.
 - Conversations must be resolved before merge.
 
@@ -204,7 +126,7 @@ Verify:
 gh api repos/arshad-shah/detent/branches/main/protection --jq '.required_status_checks.contexts'
 ```
 
-Should print `["verify","changeset","build"]`.
+Should print `["verify","changeset","dependencies","analyze"]`.
 
 > **The Changesets bot needs to push.** The release workflow commits version
 > bumps to a `changeset-release/main` branch and opens a PR — that is a branch
@@ -220,7 +142,6 @@ Should print `["verify","changeset","build"]`.
 | What | How it authenticates |
 | --- | --- |
 | npm publishing | OIDC, via npm Trusted Publishing scoped to this repo and `main.yml` |
-| Docs deployment | Cloudflare's own GitHub App, configured in the Cloudflare dashboard |
 
 Nothing long-lived is stored in GitHub, so there is nothing to leak or rotate
 on a schedule.
@@ -231,9 +152,9 @@ this repo is read-only; each workflow grants only what it needs, and only
 
 ## Revoking access
 
-**Cloudflare** — Workers & Pages → `detent-docs` → Settings → Build →
-Disconnect, and remove the Cloudflare app from
-<https://github.com/settings/installations>.
+**Cloudflare** — the docs no longer build from this repository. If the retired
+`detent-docs` Worker is still connected, disconnect it: Workers & Pages →
+`detent-docs` → Settings → Build → Disconnect.
 
 **npm** — remove the trusted publisher on each package's Access page. CI can no
 longer publish; local `npm publish` with your own login still works.

@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest';
 // filesystem path here. The unit project runs with packages/detent as its cwd.
 const ROOT = resolve(process.cwd(), '../..');
 
-const SEARCH = ['README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'packages', 'apps/docs/src/content'];
+const SEARCH = ['README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'packages'];
 
 /**
  * Records of the past, which have to be free to quote it.
@@ -82,7 +82,9 @@ describe('documentation names the published packages', () => {
   const files = SEARCH.flatMap((entry) => walk(join(ROOT, entry)));
 
   it('finds documentation to check', () => {
-    expect(files.length).toBeGreaterThan(8);
+    // The three root files plus one README per package. The documentation
+    // site's pages moved to the arshad-shah/docs repository.
+    expect(files.length).toBeGreaterThanOrEqual(7);
   });
 
   it('never refers to a package by its pre-scope name', () => {

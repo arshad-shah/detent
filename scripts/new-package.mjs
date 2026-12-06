@@ -27,7 +27,7 @@ write('package.json', JSON.stringify({
   sideEffects: false,
   license: 'MIT',
   author: 'Arshad Shah',
-  homepage: 'https://detent.arshadshah.com',
+  homepage: 'https://docs.arshadshah.com/detent/',
   repository: {
     type: 'git',
     url: 'git+https://github.com/arshad-shah/detent.git',
@@ -161,7 +161,7 @@ write('size-budget.json', JSON.stringify({
   budgets: { 'dist/index.js': 2000 },
 }, null, 2) + '\n');
 
-write('README.md', `# ${name}\n\n${description}\n\nDocumentation: https://detent.arshadshah.com\n`);
+write('README.md', `# ${name}\n\n${description}\n\nDocumentation: https://docs.arshadshah.com/detent/\n`);
 
 write('src/index.ts', 'export {};\n');
 

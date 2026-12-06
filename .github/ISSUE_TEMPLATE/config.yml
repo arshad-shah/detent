@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/arshad-shah/detent/discussions
     about: Anything that is not a defect or a concrete proposal.
   - name: Documentation
-    url: https://detent.arshadshah.com
+    url: https://docs.arshadshah.com/detent/
     about: The API reference, guides and the limitations page, with demos you can drag.

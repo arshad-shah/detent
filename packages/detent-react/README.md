@@ -35,7 +35,7 @@ Each hook returns a callback ref. Attach it to the element you want bound.
 | `useResizable(options?)` | `resizable` |
 
 Options are the same as the core library's — see
-[the documentation](https://detent.arshadshah.com).
+[the documentation](https://docs.arshadshah.com/detent/).
 
 ## Re-rendering never re-binds
 
