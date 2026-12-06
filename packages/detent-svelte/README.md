@@ -37,7 +37,7 @@ npm install @arshad-shah/detent @arshad-shah/detent-svelte
 | `use:resizable` | `resizable` |
 
 Options are the same as the core library's — see
-[the documentation](https://detent.arshadshah.com).
+[the documentation](https://docs.arshadshah.com/detent/).
 
 ## Reactive options
 

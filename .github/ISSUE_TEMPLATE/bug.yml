@@ -113,6 +113,6 @@ body:
     attributes:
       label: Before you file
       options:
-        - label: I checked the [limitations guide](https://detent.arshadshah.com/guides/limitations/), which documents the things that are known and deliberate.
+        - label: I checked the [limitations guide](https://docs.arshadshah.com/detent/guides/limitations/), which documents the things that are known and deliberate.
           required: true
         - label: I am loading `@arshad-shah/detent/styles.css`, or I supplied my own handles and sized them myself.

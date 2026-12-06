@@ -131,14 +131,14 @@ the whole box sideways.
 ## Documentation
 
 Full documentation, with demos you can drag, lives at
-**[detent.arshadshah.com](https://detent.arshadshah.com)**.
+**[docs.arshadshah.com/detent](https://docs.arshadshah.com/detent/)**.
 
 | | |
 | --- | --- |
-| [Getting started](https://detent.arshadshah.com/guides/getting-started/) | Install, the stylesheet, the three entry points |
-| [draggable](https://detent.arshadshah.com/api/draggable/) · [sortable](https://detent.arshadshah.com/api/sortable/) · [resizable](https://detent.arshadshah.com/api/resizable/) | Every option, with live demos |
-| [Styling](https://detent.arshadshah.com/guides/styling/) | The class contract, the cascade layer, what the library writes |
-| [Limitations](https://detent.arshadshah.com/guides/limitations/) | Stacking contexts, scroll anchoring, large lists |
+| [Getting started](https://docs.arshadshah.com/detent/guides/getting-started/) | Install, the stylesheet, the three entry points |
+| [draggable](https://docs.arshadshah.com/detent/api/draggable/) · [sortable](https://docs.arshadshah.com/detent/api/sortable/) · [resizable](https://docs.arshadshah.com/detent/api/resizable/) | Every option, with live demos |
+| [Styling](https://docs.arshadshah.com/detent/guides/styling/) | The class contract, the cascade layer, what the library writes |
+| [Limitations](https://docs.arshadshah.com/detent/guides/limitations/) | Stacking contexts, scroll anchoring, large lists |
 
 ## Framework wrappers
 
@@ -156,7 +156,7 @@ any specificity, with no `!important` anywhere. The declarations the library
 cannot function without are written inline instead, beyond the reach of a host
 CSS reset. Dragging, sorting and keyboard reordering all work with no
 stylesheet at all; only library-created resize handles need it, because their
-size is cosmetic. [Full details](https://detent.arshadshah.com/guides/styling/).
+size is cosmetic. [Full details](https://docs.arshadshah.com/detent/guides/styling/).
 
 ## Development
 

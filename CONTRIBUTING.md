@@ -117,44 +117,25 @@ first; changesets rewrites those to real version ranges at publish time.
 **There are none, deliberately.**
 
 npm publishing authenticates over OIDC through Trusted Publishing, scoped to
-this repository and `main.yml`. The documentation site is built and deployed by
-Cloudflare Workers Builds, connected to this repository through Cloudflare's
-own GitHub App — `docs.yml` only builds it as a pull-request check.
+this repository and `main.yml`.
 
 So there is no long-lived credential in this repository to leak or rotate. If
 you are about to add one, check first whether OIDC or a provider-side Git
 integration can do the same job.
 
-> The full one-time setup — npm publishing, Trusted Publishing, Cloudflare
-> tokens and branch protection, with the exact values to enter — is in
+> The full one-time setup — npm publishing, Trusted Publishing and branch
+> protection, with the exact values to enter — is in
 > [docs/SETUP.md](docs/SETUP.md).
-
-### The docs deployment
-
-Cloudflare Workers Builds is connected to this repository from the Cloudflare
-dashboard and deploys `main` on push; pull requests get a preview URL. No API
-token is stored here — Cloudflare authenticates through its own GitHub App.
-`docs.yml` only builds the site as a pull-request check.
 
 ## The documentation site
 
-`apps/docs` is a private Astro Starlight site.
+Documentation lives at https://docs.arshadshah.com/detent/.
 
-```bash
-pnpm docs          # dev server
-pnpm docs:build    # production build
-```
-
-**Demos are real.** Each lives in `apps/docs/src/demos/<id>.ts`, imports the
-library through the workspace, and exports
-`default function mount(stage: HTMLElement): () => void`. A change to the
-library's public API breaks the docs build rather than leaving a code block
-quietly wrong. Add one by dropping a module in that directory and referencing
-it as `<Demo id="<id>">`.
-
-The docs app pins **TypeScript 6** while the packages use 7: `astro check`
-needs TypeScript's programmatic API, which the native 7.x compiler does not
-expose yet. Nothing published is affected.
+Its source is in the
+[`arshad-shah/docs`](https://github.com/arshad-shah/docs) repository: pages in
+`src/content/docs/detent/`, live demos in `src/demos/detent/`. The demos use the published
+`@arshad-shah/detent` from npm, so a change to the public API needs a matching
+change in that repository.
 
 ## Design documents
 
@@ -174,8 +155,8 @@ enforced for admins. The settings live in
 reviewable in a diff rather than buried in a dashboard, and `pnpm protect-main`
 applies them.
 
-Five checks are required — `verify`, `changeset` and `dependencies` from
-`pr.yml`, `build` from `docs.yml`, and `analyze` from `codeql.yml`. Code-owner
+Four checks are required — `verify`, `changeset` and `dependencies` from
+`pr.yml`, and `analyze` from `codeql.yml`. Code-owner
 review is on, which is what makes [`CODEOWNERS`](.github/CODEOWNERS) a gate
 rather than a note: it guards the paths where a mistake reaches publishing
 credentials, branch protection, or the contents of a published tarball.

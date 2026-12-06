@@ -7,7 +7,7 @@ path for mouse, touch and pen.
 [![pr](https://github.com/arshad-shah/detent/actions/workflows/pr.yml/badge.svg)](https://github.com/arshad-shah/detent/actions/workflows/pr.yml)
 [![license](https://img.shields.io/npm/l/@arshad-shah/detent?color=A82A57)](LICENSE)
 
-**[detent.arshadshah.com](https://detent.arshadshah.com)** — documentation with
+**[docs.arshadshah.com/detent](https://docs.arshadshah.com/detent/)** — documentation with
 demos you can actually drag.
 
 ```bash
@@ -75,17 +75,17 @@ Styles ship inside `@layer detent`, so an unlayered rule in your own stylesheet
 overrides them at any specificity — no `!important` anywhere. The declarations
 the library cannot function without are written inline instead, beyond the
 reach of a host CSS reset. See
-[Styling](https://detent.arshadshah.com/guides/styling/).
+[Styling](https://docs.arshadshah.com/detent/guides/styling/).
 
 ## Documentation
 
 | | |
 | --- | --- |
-| [Getting started](https://detent.arshadshah.com/guides/getting-started/) | Install, the stylesheet, the three entry points |
-| [draggable](https://detent.arshadshah.com/api/draggable/) · [sortable](https://detent.arshadshah.com/api/sortable/) · [resizable](https://detent.arshadshah.com/api/resizable/) | Every option, with live demos |
-| [Styling](https://detent.arshadshah.com/guides/styling/) | The class contract and how to override it |
-| [Limitations](https://detent.arshadshah.com/guides/limitations/) | Stacking contexts, scroll anchoring, large lists |
-| [React](https://detent.arshadshah.com/frameworks/react/) · [Svelte](https://detent.arshadshah.com/frameworks/svelte/) · [Web Components](https://detent.arshadshah.com/frameworks/web-components/) | The wrappers |
+| [Getting started](https://docs.arshadshah.com/detent/guides/getting-started/) | Install, the stylesheet, the three entry points |
+| [draggable](https://docs.arshadshah.com/detent/api/draggable/) · [sortable](https://docs.arshadshah.com/detent/api/sortable/) · [resizable](https://docs.arshadshah.com/detent/api/resizable/) | Every option, with live demos |
+| [Styling](https://docs.arshadshah.com/detent/guides/styling/) | The class contract and how to override it |
+| [Limitations](https://docs.arshadshah.com/detent/guides/limitations/) | Stacking contexts, scroll anchoring, large lists |
+| [React](https://docs.arshadshah.com/detent/frameworks/react/) · [Svelte](https://docs.arshadshah.com/detent/frameworks/svelte/) · [Web Components](https://docs.arshadshah.com/detent/frameworks/web-components/) | The wrappers |
 
 ## Browser support
 
