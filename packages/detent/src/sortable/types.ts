@@ -1,5 +1,6 @@
 import type { AutoScrollOptions } from '../core/autoscroll';
 import type { Activation } from '../core/types';
+import type { TouchAction } from '../core/pointer';
 
 export interface SortLocation {
   container: HTMLElement;
@@ -32,9 +33,12 @@ export interface SortableOptions extends Activation {
   zIndex?: number;
   /**
    * Whether the list claims touch gestures. Defaults to 'none', or 'auto' when
-   * the list scrolls itself so that swiping still works.
+   * the list scrolls itself so that swiping still works. `false` writes
+   * nothing and leaves it to your CSS.
    */
-  touchAction?: 'none' | 'auto' | 'manipulation';
+  touchAction?: TouchAction;
+  /** Where the drag lock goes. Default `document.body`; see `PointerOptions`. */
+  lockTarget?: HTMLElement;
   disabled?: boolean;
   onStart?(item: HTMLElement, from: SortLocation): void | boolean;
   onMove?(item: HTMLElement, to: SortLocation): void;

@@ -140,3 +140,96 @@ describe('ending a drag', () => {
     expect(onStart).not.toHaveBeenCalled();
   });
 });
+
+describe('touch-action', () => {
+  it("writes 'none' inline by default and restores the old value on destroy", () => {
+    el.style.touchAction = 'pan-x';
+    const handle = bindPointer(el, {});
+    expect(el.style.touchAction).toBe('none');
+    handle.destroy();
+    expect(el.style.touchAction).toBe('pan-x');
+  });
+
+  it('with false, leaves a stylesheet touch-action in charge through bind and destroy', () => {
+    const tag = document.createElement('style');
+    tag.textContent = '.pan-y-slider { touch-action: pan-y; }';
+    document.head.appendChild(tag);
+    try {
+      el.className = 'pan-y-slider';
+      const handle = bindPointer(el, { touchAction: false });
+      expect(el.style.touchAction).toBe('');
+      expect(getComputedStyle(el).touchAction).toBe('pan-y');
+
+      // A drag still works with the element's own CSS deciding gestures.
+      const onStart = vi.fn();
+      handle.destroy();
+      bindPointer(el, { touchAction: false, onStart, distance: 0 });
+      press(el, 0, 0).move(10, 0).up();
+      expect(onStart).toHaveBeenCalledTimes(1);
+
+      expect(el.style.touchAction).toBe('');
+      expect(getComputedStyle(el).touchAction).toBe('pan-y');
+    } finally {
+      tag.remove();
+    }
+  });
+
+  it('with false, never touches an inline value the host wrote', () => {
+    el.style.touchAction = 'pan-x';
+    const handle = bindPointer(el, { touchAction: false });
+    expect(el.style.touchAction).toBe('pan-x');
+    handle.destroy();
+    expect(el.style.touchAction).toBe('pan-x');
+  });
+});
+
+describe('drag lock', () => {
+  it('locks <body> for the length of a drag by default', () => {
+    bindPointer(el, { distance: 0 });
+    const drag = press(el, 0, 0).move(10, 0);
+    expect(document.body.style.userSelect).toBe('none');
+    expect(document.body.hasAttribute('data-detent-dragging')).toBe(true);
+    drag.up();
+    expect(document.body.style.userSelect).toBe('');
+    expect(document.body.hasAttribute('data-detent-dragging')).toBe(false);
+  });
+
+  it('with a lockTarget, locks that element and leaves <body> untouched', () => {
+    const outside = document.createElement('p');
+    outside.textContent = 'selectable text outside the container';
+    document.body.appendChild(outside);
+    document.body.style.userSelect = 'text';
+    const before = document.body.getAttributeNames().sort();
+    const watcher = new MutationObserver(() => {});
+    watcher.observe(document.body, { attributes: true });
+
+    bindPointer(el, { distance: 0, lockTarget: el });
+    const drag = press(el, 0, 0).move(10, 0);
+
+    expect(el.style.userSelect).toBe('none');
+    expect(el.hasAttribute('data-detent-dragging')).toBe(true);
+    expect(document.body.style.userSelect).toBe('text');
+    expect(getComputedStyle(outside).userSelect).not.toBe('none');
+
+    drag.up();
+    expect(el.style.userSelect).toBe('');
+    expect(el.hasAttribute('data-detent-dragging')).toBe(false);
+    expect(watcher.takeRecords()).toEqual([]);
+    expect(document.body.getAttributeNames().sort()).toEqual(before);
+    watcher.disconnect();
+    document.body.style.userSelect = '';
+  });
+
+  it('releases the element it locked even if lockTarget changes mid-drag', () => {
+    const other = document.createElement('div');
+    document.body.appendChild(other);
+    const options: { distance: number; lockTarget: HTMLElement } = { distance: 0, lockTarget: el };
+    bindPointer(el, options);
+    const drag = press(el, 0, 0).move(10, 0);
+    options.lockTarget = other;
+    drag.cancel();
+    expect(el.hasAttribute('data-detent-dragging')).toBe(false);
+    expect(el.style.userSelect).toBe('');
+    expect(other.hasAttribute('data-detent-dragging')).toBe(false);
+  });
+});

@@ -7,26 +7,40 @@ import { ATTR } from './constants';
  * consumer driving a second element programmatically. Without refcounting, the
  * second lock saves the first's clobbered value and restores that on release,
  * leaving the page unselectable for good.
+ *
+ * The lock goes on `<body>` unless a binding names its own `lockTarget`. Each
+ * target keeps its own count and its own saved value, so a scoped lock and a
+ * page lock can overlap without either restoring the other's state.
  */
 
-let depth = 0;
-let restoreUserSelect = '';
-
-export function lockPage(): void {
-  if (depth++ > 0) return;
-  restoreUserSelect = document.body.style.userSelect;
-  document.body.style.userSelect = 'none';
-  document.body.setAttribute(ATTR.dragging, '');
+interface Lock {
+  depth: number;
+  restoreUserSelect: string;
 }
 
-export function unlockPage(): void {
-  if (depth === 0) return;
-  if (--depth > 0) return;
-  document.body.style.userSelect = restoreUserSelect;
-  document.body.removeAttribute(ATTR.dragging);
+const locks = new Map<HTMLElement, Lock>();
+
+export function lockPage(target: HTMLElement = document.body): void {
+  const lock = locks.get(target);
+  if (lock) {
+    lock.depth++;
+    return;
+  }
+  locks.set(target, { depth: 1, restoreUserSelect: target.style.userSelect });
+  target.style.userSelect = 'none';
+  target.setAttribute(ATTR.dragging, '');
+}
+
+export function unlockPage(target: HTMLElement = document.body): void {
+  const lock = locks.get(target);
+  if (!lock) return;
+  if (--lock.depth > 0) return;
+  locks.delete(target);
+  target.style.userSelect = lock.restoreUserSelect;
+  target.removeAttribute(ATTR.dragging);
 }
 
 /** Diagnostic for tests. Not part of the public API. */
-export function pageLockDepth(): number {
-  return depth;
+export function pageLockDepth(target: HTMLElement = document.body): number {
+  return locks.get(target)?.depth ?? 0;
 }

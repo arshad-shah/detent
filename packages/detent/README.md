@@ -116,6 +116,28 @@ element shifts on its own when its size changes — detent measures how the layo
 responds once per gesture and cancels it out, so pulling one corner never drags
 the whole box sideways.
 
+## Touch and the page during a drag
+
+Every binding (`draggable`, `sortable`, and `bindPointer` underneath them)
+takes two options about what the library writes outside the drag itself.
+
+```js
+sortable(list, {
+  touchAction: false, // 'none' (default) | 'auto' | 'manipulation' | false
+  lockTarget: list,   // default document.body
+});
+```
+
+- **`touchAction`** is written inline on the bound element, so a finger on it
+  drags rather than scrolls. `false` writes nothing and leaves your stylesheet
+  in charge: `touch-action: pan-y` on a horizontal slider lets a vertical
+  swipe still scroll the page.
+- **`lockTarget`** is where `user-select: none` and the `data-detent-dragging`
+  attribute go while a drag is active. The default, `<body>`, stops text
+  anywhere on the page being selected mid-drag. Pass the bound element, or any
+  element, and `<body>` is never touched; text outside it stays selectable.
+  Locks are counted per element and restored when the last drag ends.
+
 ## How it stays smooth
 
 - **One input path.** Pointer events only, so mouse, touch and pen share the

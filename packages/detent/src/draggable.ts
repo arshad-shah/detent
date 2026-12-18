@@ -3,7 +3,7 @@ import { CLASS } from './core/constants';
 import { invariant } from './core/invariant';
 import { normaliseGrid } from './core/options';
 import { boxOf, clampOffset, snap } from './core/geometry';
-import { bindPointer, type DragSession } from './core/pointer';
+import { bindPointer, type DragSession, type TouchAction } from './core/pointer';
 import { scaleOf, unscale, unscaleBox } from './core/scale';
 import type { Activation, Axis, Bounds, Box, Handle, Point } from './core/types';
 
@@ -34,7 +34,9 @@ export interface DraggableOptions extends Activation {
   gridOrigin?: 'bounds' | 'viewport' | Element;
   /** Set true to keep the binding but stop responding. */
   disabled?: boolean;
-  touchAction?: 'none' | 'auto' | 'manipulation';
+  touchAction?: TouchAction;
+  /** Where the drag lock goes. Default `document.body`; see `PointerOptions`. */
+  lockTarget?: HTMLElement;
   onStart?(event: DragEvent): void | boolean;
   onMove?(event: DragEvent): void;
   onEnd?(event: DragEvent, cancelled: boolean): void;

@@ -29,14 +29,29 @@ export interface PointerOptions extends Activation {
   onMove?(session: DragSession): void;
   onEnd?(session: DragSession, cancelled: boolean): void;
   /**
-   * Whether the library sets `touch-action: none` on the element.
+   * The `touch-action` the library writes inline on the element.
    *
    * With 'none' a finger on the element always drags and never scrolls the
    * page. Leave it as 'none' unless the element sits in a scrolling list and
    * you have given it a `handle` — then 'auto' keeps swipe-to-scroll working.
+   *
+   * `false` writes nothing, so your own stylesheet decides: `pan-y` on a
+   * horizontal slider lets a vertical swipe scroll the page (the browser then
+   * cancels the drag). Default 'none'.
    */
-  touchAction?: 'none' | 'auto' | 'manipulation';
+  touchAction?: TouchAction;
+  /**
+   * Where the drag lock goes: `user-select: none` and the
+   * `data-detent-dragging` attribute, for the length of a drag. Default
+   * `document.body`, which stops text anywhere on the page being selected
+   * mid-drag. Pass the bound element (or any element) to leave `<body>`
+   * untouched; text outside it then stays selectable. Read when a drag starts.
+   */
+  lockTarget?: HTMLElement;
 }
+
+/** What `touchAction` accepts. `false` leaves the element's CSS in charge. */
+export type TouchAction = 'none' | 'auto' | 'manipulation' | false;
 
 function matchesIn(path: EventTarget[], root: Element, selector: string): boolean {
   for (const node of path) {
@@ -65,9 +80,13 @@ export function bindPointer(el: HTMLElement, opts: PointerOptions): Handle {
   let session: DragSession | null = null;
   let active = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  // The element the current drag locked, so the release finds it even if the
+  // option has changed in between.
+  let locked: HTMLElement | null = null;
 
+  const touchAction = opts.touchAction ?? 'none';
   const previousTouchAction = el.style.touchAction;
-  el.style.touchAction = opts.touchAction ?? 'none';
+  if (touchAction !== false) el.style.touchAction = touchAction;
 
   function update(e: PointerEvent) {
     if (!session) return;
@@ -91,7 +110,8 @@ export function bindPointer(el: HTMLElement, opts: PointerOptions): Handle {
     if (!session) return;
 
     active = true;
-    lockPage();
+    locked = opts.lockTarget ?? document.body;
+    lockPage(locked);
   }
 
   function onMove(e: PointerEvent) {
@@ -160,7 +180,8 @@ export function bindPointer(el: HTMLElement, opts: PointerOptions): Handle {
     active = false;
 
     if (wasActive) {
-      unlockPage();
+      if (locked) unlockPage(locked);
+      locked = null;
       swallowNextClick();
     }
     if (finished && wasActive) opts.onEnd?.(finished, cancelled);
@@ -205,7 +226,7 @@ export function bindPointer(el: HTMLElement, opts: PointerOptions): Handle {
     destroy() {
       teardown(true);
       el.removeEventListener('pointerdown', onDown);
-      el.style.touchAction = previousTouchAction;
+      if (touchAction !== false) el.style.touchAction = previousTouchAction;
     },
   };
 }

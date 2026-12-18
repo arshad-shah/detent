@@ -33,6 +33,7 @@ export function useSortable(options: SortableOptions = {}) {
         get delay() { return latest.current.delay; },
         get tolerance() { return latest.current.tolerance; },
         get touchAction() { return latest.current.touchAction; },
+        get lockTarget() { return latest.current.lockTarget; },
         onStart: (item, from) => latest.current.onStart?.(item, from),
         onMove: (item, to) => latest.current.onMove?.(item, to),
         onSort: (event) => latest.current.onSort?.(event),
