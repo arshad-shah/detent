@@ -28,6 +28,8 @@ sortable(document.querySelector<HTMLElement>('#scaled-list')!, common);
 sortable(document.querySelector<HTMLElement>('#rtl')!, common);
 sortable(document.querySelector<HTMLElement>('#tall-list')!, common);
 sortable(shadowList, common);
+const scoped = document.querySelector<HTMLElement>('#scoped')!;
+sortable(scoped, { ...common, lockTarget: scoped });
 resizable(document.querySelector<HTMLElement>('#box')!, { handles: ['se'], distance: 0 });
 
 (window as unknown as { detentReady: boolean }).detentReady = true;

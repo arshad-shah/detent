@@ -53,6 +53,47 @@ test.describe('hostile host page', () => {
     expect(await page.evaluate(idsIn('#scaled-list'))).toEqual(['b', 'a', 'c']);
   });
 
+  test('a scoped drag lock leaves <body> alone and the rest of the page selectable', async ({ page }) => {
+    // Record every attribute write on <body> from before the press to after the drop.
+    await page.evaluate(() => {
+      const w = window as unknown as { bodyWrites: string[] };
+      w.bodyWrites = [];
+      new MutationObserver((records) => {
+        for (const r of records) w.bodyWrites.push(r.attributeName ?? '');
+      }).observe(document.body, { attributes: true });
+    });
+
+    const first = page.locator('#scoped li').first();
+    const box = (await first.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 30, { steps: 5 });
+
+    // Mid-drag: the list holds the lock, the page does not.
+    await expect(page.locator('#scoped')).toHaveAttribute('data-detent-dragging', '');
+    await expect(page.locator('#scoped')).toHaveCSS('user-select', 'none');
+    expect(await page.evaluate(() => document.body.hasAttribute('data-detent-dragging'))).toBe(false);
+    await expect(page.locator('#outside')).not.toHaveCSS('user-select', 'none');
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 60, { steps: 5 });
+    await page.mouse.up();
+
+    expect(await page.evaluate(idsIn('#scoped'))).toEqual(['b', 'a', 'c']);
+    await expect(page.locator('#scoped')).not.toHaveAttribute('data-detent-dragging', '');
+    expect(await page.evaluate(() => (window as unknown as { bodyWrites: string[] }).bodyWrites)).toEqual([]);
+
+    // And text outside the list can still be selected.
+    const selected = await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('#outside')!);
+      const sel = getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return sel.toString();
+    });
+    expect(selected).toContain('stays selectable');
+  });
+
   test('an rtl row reorders the way the user drags', async ({ page }) => {
     await dragFirst(page, '#rtl', -120, 0);
     expect(await page.evaluate(idsIn('#rtl'))).toEqual(['b', 'a', 'c']);

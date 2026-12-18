@@ -35,6 +35,7 @@ export function useDraggable(options: DraggableOptions = {}) {
         get delay() { return latest.current.delay; },
         get tolerance() { return latest.current.tolerance; },
         get touchAction() { return latest.current.touchAction; },
+        get lockTarget() { return latest.current.lockTarget; },
         onStart: (event) => latest.current.onStart?.(event),
         onMove: (event) => latest.current.onMove?.(event),
         onEnd: (event, cancelled) => latest.current.onEnd?.(event, cancelled),

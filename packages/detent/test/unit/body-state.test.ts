@@ -39,3 +39,30 @@ describe('page lock', () => {
     expect(pageLockDepth()).toBe(0);
   });
 });
+
+describe('scoped lock', () => {
+  it('locks the given element and leaves <body> alone', () => {
+    const box = document.createElement('div');
+    box.style.userSelect = 'text';
+    lockPage(box);
+    expect(box.style.userSelect).toBe('none');
+    expect(box.hasAttribute(ATTR.dragging)).toBe(true);
+    expect(document.body.style.userSelect).toBe('');
+    expect(document.body.hasAttribute(ATTR.dragging)).toBe(false);
+    unlockPage(box);
+    expect(box.style.userSelect).toBe('text');
+    expect(box.hasAttribute(ATTR.dragging)).toBe(false);
+  });
+
+  it('counts each target on its own', () => {
+    const box = document.createElement('div');
+    lockPage(box);
+    lockPage();
+    unlockPage(box);
+    expect(box.hasAttribute(ATTR.dragging)).toBe(false);
+    expect(pageLockDepth()).toBe(1);
+    expect(document.body.style.userSelect).toBe('none');
+    unlockPage();
+    expect(document.body.style.userSelect).toBe('');
+  });
+});
