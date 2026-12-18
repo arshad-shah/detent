@@ -1,5 +1,21 @@
 # detent-react
 
+## 0.4.0
+
+### Minor Changes
+
+- [#101](https://github.com/arshad-shah/detent/pull/101) [`16263b4`](https://github.com/arshad-shah/detent/commit/16263b4403551ad6965ace8b94e106fa3e058090) Thanks [@arshad-shah](https://github.com/arshad-shah)! - Two options for hosts that must not have the library write outside the element they bound.
+  
+  - `touchAction: false` writes no inline `touch-action`, so the element's own stylesheet decides (for example `pan-y` on a horizontal slider, so a vertical swipe still scrolls the page). The default stays `'none'`.
+  - `lockTarget` moves the drag lock, `user-select: none` and the `data-detent-dragging` attribute, from `<body>` to the element you name. With it set nothing on `<body>` changes during a drag, and text outside that element stays selectable. Locks are counted per element. The default stays `document.body`.
+  
+  Both are accepted by `bindPointer`, `draggable` and `sortable`, and passed through by `useDraggable` and `useSortable`.
+
+### Patch Changes
+
+- Updated dependencies [[`16263b4`](https://github.com/arshad-shah/detent/commit/16263b4403551ad6965ace8b94e106fa3e058090)]:
+  - @arshad-shah/detent@0.4.0
+
 ## 0.3.2
 
 ### Patch Changes

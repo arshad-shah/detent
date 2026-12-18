@@ -1,5 +1,12 @@
 # detent-elements
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [[`16263b4`](https://github.com/arshad-shah/detent/commit/16263b4403551ad6965ace8b94e106fa3e058090)]:
+  - @arshad-shah/detent@0.4.0
+
 ## 0.3.2
 
 ### Patch Changes
